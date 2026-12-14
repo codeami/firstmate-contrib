@@ -1,0 +1,39 @@
+Live check: done-head latch for an Antigravity (agy) pane that reads unknown
+Change: c5dbfa99 (base 35a1b8e6). Date: 2026-12-14.
+
+Setup (disposable, torn down afterwards):
+- Lab home from bin/fm-lab-home.sh create in a mktemp dir; private tmux socket (-L fm-lab, TMUX_TMPDIR inside the lab).
+- Real `agy` CLI (machine's existing login) running in tmux window fm:fm-agylive, cwd = a throwaway git repo
+  on branch fm/agylive with one commit past origin/main. Folder-trust prompt accepted for that throwaway folder only.
+- state/agylive.meta: kind=ship mode=local-only harness=agy; state/agylive.status: "done: ready in branch fm/agylive".
+- config/done-head-latch present unless noted. Real bin/fm-crew-state.sh run with FM_HOME=<lab>, TMUX=<lab socket>.
+
+Pane tail at test time (real agy, idle):
+  >
+  ────────────────────
+  ? for shortcuts
+
+1. Regression (latch on, clean tree, done: last line)
+   BASE 35a1b8e6:
+     state: unknown · source: pane · harness state unavailable (unknown agy-regex)
+     local_done_head: none
+   CHANGE c5dbfa99:
+     state: done · source: status-log · ready in branch fm/agylive · harness state unavailable (unknown agy-regex)
+     local_done_head=f60780f90faf48e77538ee568da80f4219751555   (== worktree HEAD f60780f9...)
+
+2. Guards (CHANGE c5dbfa99)
+ A latch flag absent:
+   state: unknown · source: pane · harness state unavailable (unknown agy-regex)          local_done_head: none
+ B dirty worktree after done:
+   state: unknown · source: pane · harness state unavailable (unknown agy-regex) · work resumed after done   local_done_head: none
+ C newer status line after done:
+   state: unknown · source: pane · harness state unavailable (unknown agy-regex)          local_done_head: none
+ D last line is not done:
+   state: unknown · source: pane · harness state unavailable (unknown agy-regex)          local_done_head: none
+ F project clone never received the branch (unproven claim):
+   state: unknown · source: pane · harness state unavailable (unknown agy-regex) · done claim refused: named head f60780f9... is unreachable outside the worker copy
+   local_done_head: none
+
+3. Note (pre-existing, not this change): a local-only done: naming a branch that does not exist
+   (fm/nosuch) is accepted by the named-head gate; harness=codex gives the identical result on
+   base 35a1b8e6 and on c5dbfa99, so agy simply inherits the existing gate's semantics.
